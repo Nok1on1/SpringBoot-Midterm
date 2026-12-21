@@ -16,6 +16,15 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class SecurityConfig {
 
+  private final RestAuthenticationEntryPoint authenticationEntryPoint;
+  private final RestAccessDeniedHandler accessDeniedHandler;
+
+  public SecurityConfig(RestAuthenticationEntryPoint authenticationEntryPoint,
+      RestAccessDeniedHandler accessDeniedHandler) {
+    this.authenticationEntryPoint = authenticationEntryPoint;
+    this.accessDeniedHandler = accessDeniedHandler;
+  }
+
   @Bean
   public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
     http.csrf(CsrfConfigurer::disable)
@@ -28,8 +37,11 @@ public class SecurityConfig {
             .requestMatchers("/api/users/**").hasRole("ADMIN")
             .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
             .anyRequest().authenticated())
-        .httpBasic(Customizer.withDefaults())
-        .logout(Customizer.withDefaults());
+        .httpBasic(basic -> basic.authenticationEntryPoint(authenticationEntryPoint))
+        .logout(Customizer.withDefaults())
+        .exceptionHandling(ex -> ex
+            .authenticationEntryPoint(authenticationEntryPoint)
+            .accessDeniedHandler(accessDeniedHandler));
     return http.build();
   }
 

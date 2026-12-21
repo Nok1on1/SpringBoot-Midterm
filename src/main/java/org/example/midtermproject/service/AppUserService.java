@@ -43,9 +43,14 @@ public class AppUserService {
   }
 
   @Transactional
-  public UserResponse changeRole(Long userId, AppUser.Role role) {
+  public UserResponse changeRole(Long userId, AppUser.Role role, String currentUsername) {
     AppUser user = userRepository.findById(userId)
         .orElseThrow(() -> new NoSuchElementException("User not found: " + userId));
+
+    if (user.getUsername().equalsIgnoreCase(currentUsername) && role != AppUser.Role.ADMIN) {
+      throw new IllegalArgumentException("Administrators cannot demote themselves");
+    }
+
     user.setRole(role);
     return UserResponse.from(userRepository.save(user));
   }

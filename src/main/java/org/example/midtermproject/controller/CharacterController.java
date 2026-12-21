@@ -1,6 +1,8 @@
 package org.example.midtermproject.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import org.example.midtermproject.dto.request.CharacterRequest;
@@ -25,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "Characters", description = "Character management for books")
 @RestController
 @RequestMapping("/api")
 @Validated
@@ -41,12 +44,16 @@ public class CharacterController {
   @PostMapping("/books/{bookId}/character")
   @ResponseStatus(HttpStatus.CREATED)
   @SecurityRequirement(name = "basicAuth")
+  @Operation(summary = "Create a character",
+      description = "Creates a character for the given book. Requires authentication.")
   public CharacterResponse createCharacter(@PathVariable @Positive Long bookId,
       @Valid @RequestBody CharacterRequest characterRequest) {
     return characterService.createCharacter(bookId, characterRequest);
   }
 
   @GetMapping("/books/{bookId}/characters")
+  @Operation(summary = "List a book's characters",
+      description = "Returns the characters of the given book, optionally filtered by role.")
   public PageResponse<CharacterResponse> getCharacters(
       @PathVariable @Positive Long bookId,
       @RequestParam(required = false) Character.Role role,
@@ -56,12 +63,15 @@ public class CharacterController {
   }
 
   @GetMapping("/characters/{characterId}")
+  @Operation(summary = "Get a character by id", description = "Returns a single character.")
   public CharacterResponse getCharacter(@PathVariable @Positive Long characterId) {
     return characterService.getCharacter(characterId);
   }
 
   @PutMapping("/characters/{characterId}")
   @SecurityRequirement(name = "basicAuth")
+  @Operation(summary = "Update a character",
+      description = "Replaces an existing character. Requires authentication.")
   public CharacterResponse updateCharacter(@PathVariable @Positive Long characterId,
       @Valid @RequestBody CharacterRequest characterRequest) {
     return characterService.updateCharacter(characterId, characterRequest);
@@ -70,6 +80,8 @@ public class CharacterController {
   @DeleteMapping("/characters/{characterId}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   @SecurityRequirement(name = "basicAuth")
+  @Operation(summary = "Delete a character",
+      description = "Deletes an existing character. Requires authentication.")
   public void deleteCharacter(@PathVariable @Positive Long characterId) {
     characterService.deleteCharacter(characterId);
   }

@@ -63,15 +63,17 @@ public class UserController {
   @PutMapping("/users/{userId}/role")
   @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
   @Operation(summary = "Change a user's role (ADMIN only)",
-      description = "Updates the role of an existing user. Requires the ADMIN role.")
+      description = "Updates the role of an existing user. Requires the ADMIN role. "
+          + "Administrators cannot demote themselves.")
   @ApiResponses({
       @ApiResponse(responseCode = "200", description = "Role updated"),
+      @ApiResponse(responseCode = "400", description = "Invalid role or self-demotion attempt"),
       @ApiResponse(responseCode = "401", description = "Authentication is required"),
       @ApiResponse(responseCode = "403", description = "Authenticated user is not an ADMIN"),
       @ApiResponse(responseCode = "404", description = "User not found")
   })
   public UserResponse changeRole(@PathVariable @Positive Long userId,
-      @Valid @RequestBody ChangeRoleRequest changeRoleRequest) {
-    return userService.changeRole(userId, changeRoleRequest.role());
+      @Valid @RequestBody ChangeRoleRequest changeRoleRequest, Authentication authentication) {
+    return userService.changeRole(userId, changeRoleRequest.role(), authentication.getName());
   }
 }
