@@ -1,5 +1,6 @@
 package org.example.midtermproject.controller;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import org.example.midtermproject.dto.request.CharacterRequest;
@@ -39,6 +40,7 @@ public class CharacterController {
 
   @PostMapping("/books/{bookId}/character")
   @ResponseStatus(HttpStatus.CREATED)
+  @SecurityRequirement(name = "basicAuth")
   public CharacterResponse createCharacter(@PathVariable @Positive Long bookId,
       @Valid @RequestBody CharacterRequest characterRequest) {
     return characterService.createCharacter(bookId, characterRequest);
@@ -59,6 +61,7 @@ public class CharacterController {
   }
 
   @PutMapping("/characters/{characterId}")
+  @SecurityRequirement(name = "basicAuth")
   public CharacterResponse updateCharacter(@PathVariable @Positive Long characterId,
       @Valid @RequestBody CharacterRequest characterRequest) {
     return characterService.updateCharacter(characterId, characterRequest);
@@ -66,6 +69,7 @@ public class CharacterController {
 
   @DeleteMapping("/characters/{characterId}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
+  @SecurityRequirement(name = "basicAuth")
   public void deleteCharacter(@PathVariable @Positive Long characterId) {
     characterService.deleteCharacter(characterId);
   }

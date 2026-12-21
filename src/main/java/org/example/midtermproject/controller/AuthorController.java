@@ -1,5 +1,6 @@
 package org.example.midtermproject.controller;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import org.example.midtermproject.dto.request.AuthorRequest;
@@ -46,6 +47,7 @@ public class AuthorController {
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
+  @SecurityRequirement(name = "basicAuth")
   public AuthorResponse createAuthor(@Valid @RequestBody AuthorRequest authorRequest) {
     return authorService.createAuthor(authorRequest);
   }
@@ -58,6 +60,7 @@ public class AuthorController {
   }
 
   @PostMapping("/advanced-search")
+  @SecurityRequirement(name = "basicAuth")
   public PageResponse<AuthorResponse> searchAuthors(
       @Valid @RequestBody SearchAuthorRequest searchAuthorRequest,
       @Valid @ModelAttribute PaginationRequest pagination) {
@@ -71,6 +74,7 @@ public class AuthorController {
   }
 
   @PutMapping("/{authorId}")
+  @SecurityRequirement(name = "basicAuth")
   public AuthorResponse updateAuthor(@PathVariable @Positive Long authorId,
       @Valid @RequestBody AuthorRequest authorRequest) {
     return authorService.updateAuthor(authorId, authorRequest);
@@ -78,6 +82,7 @@ public class AuthorController {
 
   @DeleteMapping("/{authorId}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
+  @SecurityRequirement(name = "basicAuth")
   public void deleteAuthor(@PathVariable @Positive Long authorId) {
     authorService.deleteAuthor(authorId);
   }
@@ -91,6 +96,7 @@ public class AuthorController {
   }
 
   @PutMapping("/{authorId}/book")
+  @SecurityRequirement(name = "basicAuth")
   public void addBookToAuthor(@PathVariable @Positive Long authorId,
       @RequestParam @Positive Long bookId) {
     authorService.addBookToAuthor(authorId, bookId);

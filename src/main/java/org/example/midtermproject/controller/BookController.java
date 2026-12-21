@@ -1,5 +1,6 @@
 package org.example.midtermproject.controller;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import java.util.List;
@@ -48,6 +49,7 @@ public class BookController {
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
+  @SecurityRequirement(name = "basicAuth")
   public BookResponse createBook(@Valid @RequestBody BookRequest bookRequest) {
     return bookService.createBook(bookRequest);
   }
@@ -60,6 +62,7 @@ public class BookController {
   }
 
   @PostMapping("/advanced-search")
+  @SecurityRequirement(name = "basicAuth")
   public List<SearchBookResponse> advancedSearch(
       @Valid @RequestBody SearchBookRequest searchBookRequest) {
     return bookService.searchBooks(searchBookRequest);
@@ -71,6 +74,7 @@ public class BookController {
   }
 
   @PutMapping("/{bookId}")
+  @SecurityRequirement(name = "basicAuth")
   public BookResponse updateBook(@PathVariable @Positive Long bookId,
       @Valid @RequestBody BookRequest bookRequest) {
     return bookService.updateBook(bookId, bookRequest);
@@ -78,11 +82,13 @@ public class BookController {
 
   @DeleteMapping("/{bookId}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
+  @SecurityRequirement(name = "basicAuth")
   public void deleteBook(@PathVariable @Positive Long bookId) {
     bookService.deleteBook(bookId);
   }
 
   @PostMapping(path = "/{bookId}/cover", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  @SecurityRequirement(name = "basicAuth")
   public Map<String, String> uploadCoverImage(@PathVariable @Positive Long bookId,
       @RequestParam("image") MultipartFile image) {
     String imagePath = bookService.uploadBookCoverImage(bookId, image);
