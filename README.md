@@ -31,3 +31,7 @@ Run the application:
 ```bash
 mvn spring-boot:run
 ```
+
+## admin credentials
+username: admin
+password: admin123
