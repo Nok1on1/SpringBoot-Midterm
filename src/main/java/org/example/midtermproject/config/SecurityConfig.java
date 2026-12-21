@@ -23,6 +23,9 @@ public class SecurityConfig {
         .authorizeHttpRequests(auth -> auth
             .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
             .requestMatchers("/actuator/health").permitAll()
+            .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
+            .requestMatchers("/api/profile").authenticated()
+            .requestMatchers("/api/users/**").hasRole("ADMIN")
             .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
             .anyRequest().authenticated())
         .httpBasic(Customizer.withDefaults())
