@@ -6,17 +6,17 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 public record SearchAuthorRequest(
-    @Size(max = 100, message = "First name must not exceed 100 characters")
+    @Size(max = 100, message = "{validation.firstName.size}")
     String firstName,
 
-    @Size(max = 100, message = "Last name must not exceed 100 characters")
+    @Size(max = 100, message = "{validation.lastName.size}")
     String lastName,
 
-    @Email(message = "Email must be valid")
-    @Size(max = 255, message = "Email must not exceed 255 characters")
+    @Email(message = "{validation.email.invalid}")
+    @Size(max = 255, message = "{validation.email.size}")
     String email,
 
-    @Past(message = "Birth date must be in the past")
+    @Past(message = "{validation.birthDate.past}")
     LocalDate birthDate
 ) {
 

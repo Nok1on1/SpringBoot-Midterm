@@ -5,7 +5,7 @@ import org.example.midtermproject.entity.AppUser;
 
 public record ChangeRoleRequest(
 
-    @NotNull(message = "Role is required")
+    @NotNull(message = "{validation.role.required}")
     AppUser.Role role
 ) {
 

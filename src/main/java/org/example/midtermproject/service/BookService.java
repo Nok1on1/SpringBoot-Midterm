@@ -3,14 +3,17 @@ package org.example.midtermproject.service;
 import jakarta.persistence.criteria.Predicate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.NoSuchElementException;
 import org.example.midtermproject.dto.request.BookRequest;
 import org.example.midtermproject.dto.request.SearchBookRequest;
 import org.example.midtermproject.dto.response.BookResponse;
 import org.example.midtermproject.dto.response.SearchBookResponse;
 import org.example.midtermproject.entity.Author;
 import org.example.midtermproject.entity.Book;
+import org.example.midtermproject.exception.ResourceNotFoundException;
 import org.example.midtermproject.repository.BookRepository;
+import org.example.midtermproject.util.LogContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -21,6 +24,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class BookService {
+
+  private static final Logger log = LoggerFactory.getLogger(BookService.class);
 
   private final BookRepository bookRepository;
   private final AuthorService authorService;
@@ -39,7 +44,9 @@ public class BookService {
 
     Book book = new Book();
     applyRequest(book, bookRequest, authors);
-    return BookResponse.from(bookRepository.save(book));
+    Book saved = bookRepository.save(book);
+    log.info("Book created: bookId={} actor={}", saved.getId(), LogContext.currentPrincipal());
+    return BookResponse.from(saved);
   }
 
   @Transactional
@@ -48,7 +55,9 @@ public class BookService {
     List<Author> authors = authorService.findAllById(bookRequest.authorIds());
 
     applyRequest(book, bookRequest, authors);
-    return BookResponse.from(bookRepository.save(book));
+    Book saved = bookRepository.save(book);
+    log.info("Book updated: bookId={} actor={}", saved.getId(), LogContext.currentPrincipal());
+    return BookResponse.from(saved);
   }
 
   @Transactional
@@ -58,6 +67,7 @@ public class BookService {
 
     bookRepository.delete(book);
     uploadImageService.delete(coverImagePath);
+    log.info("Book deleted: bookId={} actor={}", bookId, LogContext.currentPrincipal());
   }
 
   @Transactional
@@ -69,28 +79,38 @@ public class BookService {
     int updatedRows = bookRepository.updateCoverImagePathById(newImagePath, bookId);
     if (updatedRows != 1) {
       uploadImageService.delete(newImagePath);
-      throw new NoSuchElementException("Book not found: " + bookId);
+      throw new ResourceNotFoundException("error.book.not.found", bookId);
     }
 
     uploadImageService.delete(oldImagePath);
+    log.info("Book cover uploaded: bookId={} sizeBytes={} actor={}", bookId, file.getSize(),
+        LogContext.currentPrincipal());
     return newImagePath;
   }
 
   @Transactional(readOnly = true)
   public Page<SearchBookResponse> getBooks(Pageable pageable) {
-    return bookRepository.findAll(pageable).map(SearchBookResponse::from);
+    Page<SearchBookResponse> books = bookRepository.findAll(pageable).map(SearchBookResponse::from);
+    log.debug("Books listed: page={} size={} count={} actor={}", pageable.getPageNumber(),
+        pageable.getPageSize(), books.getNumberOfElements(), LogContext.currentPrincipal());
+    return books;
   }
 
   @Transactional(readOnly = true)
   public BookResponse getBook(Long bookId) {
     Book book = bookRepository.findByIdWithAuthors(bookId)
-        .orElseThrow(() -> new NoSuchElementException("Book not found: " + bookId));
+        .orElseThrow(() -> new ResourceNotFoundException("error.book.not.found", bookId));
+    log.debug("Book retrieved: bookId={} actor={}", bookId, LogContext.currentPrincipal());
     return BookResponse.from(book);
   }
 
   @Transactional(readOnly = true)
   public Page<SearchBookResponse> getBooksByAuthor(Long authorId, Pageable pageable) {
-    return bookRepository.findBooksByAuthorId(authorId, pageable).map(SearchBookResponse::from);
+    Page<SearchBookResponse> books = bookRepository.findBooksByAuthorId(authorId, pageable)
+        .map(SearchBookResponse::from);
+    log.debug("Books listed for author: authorId={} count={} actor={}", authorId,
+        books.getNumberOfElements(), LogContext.currentPrincipal());
+    return books;
   }
 
   @Transactional(readOnly = true)
@@ -120,16 +140,21 @@ public class BookService {
       return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
     };
 
-    return bookRepository.findAll(spec).stream().map(SearchBookResponse::from).toList();
+    List<SearchBookResponse> results = bookRepository.findAll(spec).stream()
+        .map(SearchBookResponse::from)
+        .toList();
+    log.debug("Book search completed: resultCount={} actor={}", results.size(),
+        LogContext.currentPrincipal());
+    return results;
   }
 
   @Transactional(readOnly = true)
   public Resource loadCoverImage(Long bookId) {
     String path = bookRepository.findCoverImagePathById(bookId)
-        .orElseThrow(() -> new NoSuchElementException("Cover image not found for book: " + bookId));
+        .orElseThrow(() -> new ResourceNotFoundException("error.book.cover.not.found", bookId));
 
     if (path.isBlank()) {
-      throw new NoSuchElementException("Book " + bookId + " does not have a cover image");
+      throw new ResourceNotFoundException("error.book.cover.missing", bookId);
     }
     return uploadImageService.load(path);
   }
@@ -145,6 +170,6 @@ public class BookService {
 
   private Book findBook(Long bookId) {
     return bookRepository.findById(bookId)
-        .orElseThrow(() -> new NoSuchElementException("Book not found: " + bookId));
+        .orElseThrow(() -> new ResourceNotFoundException("error.book.not.found", bookId));
   }
 }

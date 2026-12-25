@@ -101,7 +101,7 @@ public class AuthorController {
       @ApiResponse(responseCode = "400", description = "Invalid author id"),
       @ApiResponse(responseCode = "404", description = "Author not found")
   })
-  public AuthorResponse getAuthor(@PathVariable @Positive Long authorId) {
+  public AuthorResponse getAuthor(@PathVariable @Positive(message = "{validation.id.positive}") Long authorId) {
     return authorService.getAuthor(authorId);
   }
 
@@ -116,7 +116,7 @@ public class AuthorController {
       @ApiResponse(responseCode = "404", description = "Author not found"),
       @ApiResponse(responseCode = "409", description = "Email already exists")
   })
-  public AuthorResponse updateAuthor(@PathVariable @Positive Long authorId,
+  public AuthorResponse updateAuthor(@PathVariable @Positive(message = "{validation.id.positive}") Long authorId,
       @Valid @RequestBody AuthorRequest authorRequest) {
     return authorService.updateAuthor(authorId, authorRequest);
   }
@@ -132,7 +132,7 @@ public class AuthorController {
       @ApiResponse(responseCode = "401", description = "Authentication is required"),
       @ApiResponse(responseCode = "404", description = "Author not found")
   })
-  public void deleteAuthor(@PathVariable @Positive Long authorId) {
+  public void deleteAuthor(@PathVariable @Positive(message = "{validation.id.positive}") Long authorId) {
     authorService.deleteAuthor(authorId);
   }
 
@@ -145,7 +145,7 @@ public class AuthorController {
       @ApiResponse(responseCode = "404", description = "Author not found")
   })
   public PageResponse<SearchBookResponse> getBooksByAuthor(
-      @PathVariable @Positive Long authorId,
+      @PathVariable @Positive(message = "{validation.id.positive}") Long authorId,
       @Valid @ModelAttribute PaginationRequest pagination) {
     Pageable pageable = BOOK_PAGEABLE.of(pagination);
     return PageResponse.from(bookService.getBooksByAuthor(authorId, pageable));
@@ -161,8 +161,8 @@ public class AuthorController {
       @ApiResponse(responseCode = "401", description = "Authentication is required"),
       @ApiResponse(responseCode = "404", description = "Author or book not found")
   })
-  public void addBookToAuthor(@PathVariable @Positive Long authorId,
-      @RequestParam @Positive Long bookId) {
+  public void addBookToAuthor(@PathVariable @Positive(message = "{validation.id.positive}") Long authorId,
+      @RequestParam @Positive(message = "{validation.id.positive}") Long bookId) {
     authorService.addBookToAuthor(authorId, bookId);
   }
 }

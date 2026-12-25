@@ -72,7 +72,7 @@ public class UserController {
       @ApiResponse(responseCode = "403", description = "Authenticated user is not an ADMIN"),
       @ApiResponse(responseCode = "404", description = "User not found")
   })
-  public UserResponse changeRole(@PathVariable @Positive Long userId,
+  public UserResponse changeRole(@PathVariable @Positive(message = "{validation.id.positive}") Long userId,
       @Valid @RequestBody ChangeRoleRequest changeRoleRequest, Authentication authentication) {
     return userService.changeRole(userId, changeRoleRequest.role(), authentication.getName());
   }

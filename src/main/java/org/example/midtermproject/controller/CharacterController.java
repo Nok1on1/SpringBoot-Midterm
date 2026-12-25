@@ -55,7 +55,7 @@ public class CharacterController {
       @ApiResponse(responseCode = "401", description = "Authentication is required"),
       @ApiResponse(responseCode = "404", description = "Book not found")
   })
-  public CharacterResponse createCharacter(@PathVariable @Positive Long bookId,
+  public CharacterResponse createCharacter(@PathVariable @Positive(message = "{validation.id.positive}") Long bookId,
       @Valid @RequestBody CharacterRequest characterRequest) {
     return characterService.createCharacter(bookId, characterRequest);
   }
@@ -69,7 +69,7 @@ public class CharacterController {
       @ApiResponse(responseCode = "404", description = "Book not found")
   })
   public PageResponse<CharacterResponse> getCharacters(
-      @PathVariable @Positive Long bookId,
+      @PathVariable @Positive(message = "{validation.id.positive}") Long bookId,
       @RequestParam(required = false) Character.Role role,
       @Valid @ModelAttribute PaginationRequest pagination) {
     Pageable pageable = PAGEABLE.of(pagination);
@@ -83,7 +83,7 @@ public class CharacterController {
       @ApiResponse(responseCode = "400", description = "Invalid character id"),
       @ApiResponse(responseCode = "404", description = "Character not found")
   })
-  public CharacterResponse getCharacter(@PathVariable @Positive Long characterId) {
+  public CharacterResponse getCharacter(@PathVariable @Positive(message = "{validation.id.positive}") Long characterId) {
     return characterService.getCharacter(characterId);
   }
 
@@ -97,7 +97,7 @@ public class CharacterController {
       @ApiResponse(responseCode = "401", description = "Authentication is required"),
       @ApiResponse(responseCode = "404", description = "Character not found")
   })
-  public CharacterResponse updateCharacter(@PathVariable @Positive Long characterId,
+  public CharacterResponse updateCharacter(@PathVariable @Positive(message = "{validation.id.positive}") Long characterId,
       @Valid @RequestBody CharacterRequest characterRequest) {
     return characterService.updateCharacter(characterId, characterRequest);
   }
@@ -113,7 +113,7 @@ public class CharacterController {
       @ApiResponse(responseCode = "401", description = "Authentication is required"),
       @ApiResponse(responseCode = "404", description = "Character not found")
   })
-  public void deleteCharacter(@PathVariable @Positive Long characterId) {
+  public void deleteCharacter(@PathVariable @Positive(message = "{validation.id.positive}") Long characterId) {
     characterService.deleteCharacter(characterId);
   }
 }
