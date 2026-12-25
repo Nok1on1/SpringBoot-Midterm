@@ -9,18 +9,18 @@ import java.time.LocalDate;
 import java.util.Set;
 
 public record BookRequest(
-    @NotBlank(message = "Name is required")
-    @Size(max = 255, message = "Name must not exceed 255 characters")
+    @NotBlank(message = "{validation.name.required}")
+    @Size(max = 255, message = "{validation.name.size}")
     String name,
 
-    @Size(max = 2500, message = "Description must not exceed 2500 characters")
+    @Size(max = 2500, message = "{validation.description.size}")
     String description,
 
-    @PastOrPresent(message = "Publish date cannot be in the future")
+    @PastOrPresent(message = "{validation.publishDate.pastOrPresent}")
     LocalDate publishDate,
 
-    @NotEmpty(message = "At least one author is required")
-    Set<@Positive Long> authorIds
+    @NotEmpty(message = "{validation.authors.required}")
+    Set<@Positive(message = "{validation.authorId.positive}") Long> authorIds
 ) {
 
 }

@@ -8,10 +8,10 @@ import java.util.Set;
 import org.example.midtermproject.entity.Character;
 
 public record SearchBookRequest(
-    @Size(max = 255, message = "Name must not exceed 255 characters")
+    @Size(max = 255, message = "{validation.name.size}")
     String name,
 
-    @PastOrPresent(message = "Publish date cannot be in the future")
+    @PastOrPresent(message = "{validation.publishDate.pastOrPresent}")
     LocalDate publishedAfter,
 
     Set<Long> authorIds,

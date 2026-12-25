@@ -100,7 +100,7 @@ public class BookController {
       @ApiResponse(responseCode = "400", description = "Invalid book id"),
       @ApiResponse(responseCode = "404", description = "Book not found")
   })
-  public BookResponse getBook(@PathVariable @Positive Long bookId) {
+  public BookResponse getBook(@PathVariable @Positive(message = "{validation.id.positive}") Long bookId) {
     return bookService.getBook(bookId);
   }
 
@@ -113,7 +113,7 @@ public class BookController {
       @ApiResponse(responseCode = "401", description = "Authentication is required"),
       @ApiResponse(responseCode = "404", description = "Book or author not found")
   })
-  public BookResponse updateBook(@PathVariable @Positive Long bookId,
+  public BookResponse updateBook(@PathVariable @Positive(message = "{validation.id.positive}") Long bookId,
       @Valid @RequestBody BookRequest bookRequest) {
     return bookService.updateBook(bookId, bookRequest);
   }
@@ -128,7 +128,7 @@ public class BookController {
       @ApiResponse(responseCode = "401", description = "Authentication is required"),
       @ApiResponse(responseCode = "404", description = "Book not found")
   })
-  public void deleteBook(@PathVariable @Positive Long bookId) {
+  public void deleteBook(@PathVariable @Positive(message = "{validation.id.positive}") Long bookId) {
     bookService.deleteBook(bookId);
   }
 
@@ -143,7 +143,7 @@ public class BookController {
       @ApiResponse(responseCode = "404", description = "Book not found"),
       @ApiResponse(responseCode = "413", description = "Uploaded file is too large")
   })
-  public Map<String, String> uploadCoverImage(@PathVariable @Positive Long bookId,
+  public Map<String, String> uploadCoverImage(@PathVariable @Positive(message = "{validation.id.positive}") Long bookId,
       @RequestParam("image") MultipartFile image) {
     String imagePath = bookService.uploadBookCoverImage(bookId, image);
     return Map.of("coverImagePath", imagePath);
@@ -156,7 +156,7 @@ public class BookController {
       @ApiResponse(responseCode = "400", description = "Invalid book id"),
       @ApiResponse(responseCode = "404", description = "Book or cover image not found")
   })
-  public ResponseEntity<Resource> getCoverImage(@PathVariable @Positive Long bookId) {
+  public ResponseEntity<Resource> getCoverImage(@PathVariable @Positive(message = "{validation.id.positive}") Long bookId) {
     Resource resource = bookService.loadCoverImage(bookId);
     MediaType mediaType = MediaTypeFactory.getMediaType(resource)
         .orElse(MediaType.APPLICATION_OCTET_STREAM);

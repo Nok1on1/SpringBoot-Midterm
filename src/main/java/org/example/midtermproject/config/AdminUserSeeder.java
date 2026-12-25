@@ -1,5 +1,6 @@
 package org.example.midtermproject.config;
 
+import lombok.extern.slf4j.Slf4j;
 import org.example.midtermproject.entity.AppUser;
 import org.example.midtermproject.repository.AppUserRepository;
 import org.springframework.beans.factory.annotation.Value;
@@ -8,6 +9,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
+@Slf4j
 public class AdminUserSeeder implements CommandLineRunner {
 
   private final AppUserRepository userRepository;
@@ -27,6 +29,7 @@ public class AdminUserSeeder implements CommandLineRunner {
   @Override
   public void run(String... args) {
     if (userRepository.existsByUsernameIgnoreCase(adminUsername)) {
+      log.debug("Admin user already exists: username={}", adminUsername);
       return;
     }
 
@@ -36,6 +39,7 @@ public class AdminUserSeeder implements CommandLineRunner {
     admin.setRole(AppUser.Role.ADMIN);
     admin.setEnabled(true);
 
-    userRepository.save(admin);
+    AppUser saved = userRepository.save(admin);
+    log.info("Admin user created: userId={} username={}", saved.getId(), saved.getUsername());
   }
 }

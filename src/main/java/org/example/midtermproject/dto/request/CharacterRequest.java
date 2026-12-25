@@ -6,11 +6,11 @@ import jakarta.validation.constraints.Size;
 import org.example.midtermproject.entity.Character;
 
 public record CharacterRequest(
-    @NotBlank(message = "Name is required")
-    @Size(max = 100, message = "Name must not exceed 100 characters")
+    @NotBlank(message = "{validation.name.required}")
+    @Size(max = 100, message = "{validation.name.size}")
     String name,
 
-    @NotNull(message = "Role is required")
+    @NotNull(message = "{validation.role.required}")
     Character.Role role
 ) {
 

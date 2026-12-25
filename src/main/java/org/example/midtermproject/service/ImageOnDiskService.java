@@ -1,7 +1,6 @@
 package org.example.midtermproject.service;
 
 import jakarta.annotation.Nonnull;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.nio.file.Files;
@@ -10,6 +9,12 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.Map;
 import java.util.UUID;
+import org.example.midtermproject.exception.BadRequestException;
+import org.example.midtermproject.exception.InternalServerException;
+import org.example.midtermproject.exception.ResourceNotFoundException;
+import org.example.midtermproject.util.LogContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -18,6 +23,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class ImageOnDiskService implements IUploadImageService {
+
+  private static final Logger log = LoggerFactory.getLogger(ImageOnDiskService.class);
 
   private static final Map<String, String> ALLOWED_TYPES = Map.of(
       "image/jpeg", ".jpg",
@@ -36,12 +43,11 @@ public class ImageOnDiskService implements IUploadImageService {
   @Override
   public String store(@Nonnull MultipartFile file) {
     if (file.isEmpty()) {
-      throw new IllegalArgumentException("File is Empty");
+      throw new BadRequestException("error.file.empty");
     }
     String extension = ALLOWED_TYPES.get(file.getContentType());
     if (extension == null) {
-
-      throw new IllegalArgumentException("Allowed Extensions Are: " + allowedExts);
+      throw new BadRequestException("error.file.unsupported.type", allowedExts);
     }
 
     String fileName = UUID.randomUUID() + extension;
@@ -50,8 +56,10 @@ public class ImageOnDiskService implements IUploadImageService {
       Files.copy(file.getInputStream(), uploadDir.resolve(fileName).normalize(),
           StandardCopyOption.REPLACE_EXISTING);
     } catch (IOException e) {
-      throw new RuntimeException("Could not store file" + e);
+      throw new InternalServerException("error.file.store", e);
     }
+    log.debug("Image file stored: generatedName={} actor={}", fileName,
+        LogContext.currentPrincipal());
     return fileName;
   }
 
@@ -59,20 +67,17 @@ public class ImageOnDiskService implements IUploadImageService {
   public Resource load(String fileName) {
     Path file = uploadDir.resolve(fileName).normalize();
     if (!file.startsWith(uploadDir)) {
-      throw new IllegalArgumentException("Invalid file name");
+      throw new BadRequestException("error.file.invalid.name");
     }
-    Resource resource = null;
     try {
-      resource = new UrlResource(file.toUri());
-
+      Resource resource = new UrlResource(file.toUri());
       if (!resource.exists()) {
-        throw new FileNotFoundException("File not found: " + fileName);
+        throw new ResourceNotFoundException("error.cover.file.not.found");
       }
-    } catch (FileNotFoundException | MalformedURLException e) {
-      throw new RuntimeException(e);
+      return resource;
+    } catch (MalformedURLException e) {
+      throw new InternalServerException("error.file.load", e);
     }
-
-    return resource;
   }
 
   @Override
@@ -83,6 +88,8 @@ public class ImageOnDiskService implements IUploadImageService {
     try {
       Files.deleteIfExists(uploadDir.resolve(fileName).normalize());
     } catch (IOException ignored) {
+      log.debug("Could not delete stored image file: generatedName={}",
+          LogContext.safe(fileName, 128));
     }
   }
 }
